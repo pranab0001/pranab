@@ -8,63 +8,55 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String?
-  role          String    @default("admin")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
-
-  artworks      Artwork[]
-
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  role      String    @default("admin")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  artworks  Artwork[]
   @@map("users")
 }
 
 model Artwork {
-  id            String    @id @default(cuid())
-  title         String
-  artistName    String    @map("artist_name")
-  artworkCode   String    @unique @map("artwork_code")
-  seriesName    String?   @map("series_name")
-  year          Int?
-  description   String?
-  image         String?
-  printType     String    @map("print_type")
-  medium        String?
-  paperType     String?   @map("paper_type")
-  canvasType    String?   @map("canvas_type")
-  editionSize   Int       @map("edition_size")
-  basePrice     Decimal   @map("base_price") @db.Decimal(12, 2)
-  status        String    @default("active")
-  notes         String?
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
-
-  userId        String    @map("user_id")
-  user          User      @relation(fields: [userId], references: [id])
-
-  editions      Edition[]
-  printCopies   PrintCopy[]
-
+  id          String    @id @default(cuid())
+  title       String
+  artistName  String    @map("artist_name")
+  artworkCode String    @unique @map("artwork_code")
+  seriesName  String?   @map("series_name")
+  year        Int?
+  description String?
+  image       String?
+  printType   String    @map("print_type")
+  medium      String?
+  paperType   String?   @map("paper_type")
+  canvasType  String?   @map("canvas_type")
+  editionSize Int       @map("edition_size")
+  basePrice   Decimal   @map("base_price") @db.Decimal(12, 2)
+  status      String    @default("active")
+  notes       String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id])
+  editions    Edition[]
+  printCopies PrintCopy[]
   @@map("artworks")
 }
 
 model Edition {
-  id            String    @id @default(cuid())
-  artworkId     String    @map("artwork_id")
-  artwork       Artwork   @relation(fields: [artworkId], references: [id], onDelete: Cascade)
-
-  editionName   String    @map("edition_name")
-  editionSize   Int       @map("edition_size")
-  printType     String    @map("print_type")
-  paperCanvasType String? @map("paper_canvas_type")
-  basePrice     Decimal   @map("base_price") @db.Decimal(12, 2)
-  notes         String?
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
-
-  printCopies   PrintCopy[]
-
+  id              String    @id @default(cuid())
+  artworkId       String    @map("artwork_id")
+  artwork         Artwork   @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+  editionName     String    @map("edition_name")
+  editionSize     Int       @map("edition_size")
+  printType       String    @map("print_type")
+  paperCanvasType String?   @map("paper_canvas_type")
+  basePrice       Decimal   @map("base_price") @db.Decimal(12, 2)
+  notes           String?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  printCopies     PrintCopy[]
   @@map("editions")
 }
 
@@ -72,47 +64,35 @@ model PrintCopy {
   id                String    @id @default(cuid())
   artworkId         String    @map("artwork_id")
   artwork           Artwork   @relation(fields: [artworkId], references: [id], onDelete: Cascade)
-
   editionId         String?   @map("edition_id")
   edition           Edition?  @relation(fields: [editionId], references: [id], onDelete: SetNull)
-
   printNumber       String    @map("print_number")
   copyType          String    @default("Regular") @map("copy_type")
   status            String    @default("Available")
   paymentStatus     String    @default("Not Applicable") @map("payment_status")
   displayStatus     String    @default("AVAILABLE") @map("display_status")
-
   listPrice         Decimal   @map("list_price") @db.Decimal(12, 2)
   discountAmount    Decimal   @default(0) @map("discount_amount") @db.Decimal(12, 2)
   finalPrice        Decimal   @map("final_price") @db.Decimal(12, 2)
   amountPaid        Decimal   @default(0) @map("amount_paid") @db.Decimal(12, 2)
   amountDue         Decimal   @default(0) @map("amount_due") @db.Decimal(12, 2)
-
   buyerId           String?   @map("buyer_id")
   buyer             Client?   @relation("BuyerCopies", fields: [buyerId], references: [id])
-
   leadId            String?   @map("lead_id")
   lead              Lead?     @relation(fields: [leadId], references: [id])
-
-  saleId            String?   @map("sale_id")
-  sale              Sale?     @relation(fields: [saleId], references: [id])
-
-  giftId            String?   @map("gift_id")
-  gift              Gift?     @relation(fields: [giftId], references: [id])
-
+  saleId            String?   @unique @map("sale_id")
+  sale              Sale?     @relation("SaleCopy", fields: [saleId], references: [id])
+  giftId            String?   @unique @map("gift_id")
+  gift              Gift?     @relation("GiftCopy", fields: [giftId], references: [id])
   reservedBy        String?   @map("reserved_by")
   reservationDate   DateTime? @map("reservation_date")
   reservationExpiry DateTime? @map("reservation_expiry")
-
   certificateNumber String?   @map("certificate_number")
   invoiceNumber     String?   @map("invoice_number")
-
   notes             String?
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
-
   reservations      Reservation[]
-
   @@map("print_copies")
 }
 
@@ -131,10 +111,8 @@ model Lead {
   notes             String?
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
-
   printCopies       PrintCopy[]
   activities        LeadActivity[]
-
   @@map("leads")
 }
 
@@ -142,11 +120,9 @@ model LeadActivity {
   id          String    @id @default(cuid())
   leadId      String    @map("lead_id")
   lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
-
   type        String
   description String
   createdAt   DateTime  @default(now()) @map("created_at")
-
   @@map("lead_activities")
 }
 
@@ -165,31 +141,25 @@ model Client {
   notes             String?
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
-
   boughtCopies      PrintCopy[] @relation("BuyerCopies")
   sales             Sale[]
   gifts             Gift[]
-
   @@map("clients")
 }
 
 model Sale {
   id            String    @id @default(cuid())
-
   buyerId       String    @map("buyer_id")
   buyer         Client    @relation(fields: [buyerId], references: [id])
-
   artworkId     String    @map("artwork_id")
   editionId     String?   @map("edition_id")
-  printCopyId   String    @map("print_copy_id")
-  printCopy     PrintCopy @relation(fields: [printCopyId], references: [id])
-
+  printCopyId   String    @unique @map("print_copy_id")
+  printCopy     PrintCopy @relation("SaleCopy", fields: [printCopyId], references: [id])
   listPrice     Decimal   @map("list_price") @db.Decimal(12, 2)
   discountAmount Decimal  @default(0) @map("discount_amount") @db.Decimal(12, 2)
   finalPrice    Decimal   @map("final_price") @db.Decimal(12, 2)
   amountPaid    Decimal   @default(0) @map("amount_paid") @db.Decimal(12, 2)
   amountDue     Decimal   @default(0) @map("amount_due") @db.Decimal(12, 2)
-
   paymentStatus String    @map("payment_status")
   paymentMethod String?   @map("payment_method")
   invoiceNumber String?   @map("invoice_number")
@@ -198,9 +168,7 @@ model Sale {
   notes         String?
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
-
   payments      Payment[]
-
   @@map("sales")
 }
 
@@ -208,27 +176,22 @@ model Payment {
   id            String    @id @default(cuid())
   saleId        String    @map("sale_id")
   sale          Sale      @relation(fields: [saleId], references: [id], onDelete: Cascade)
-
   amount        Decimal   @db.Decimal(12, 2)
   paymentMethod String    @map("payment_method")
   paymentDate   DateTime  @map("payment_date")
   notes         String?
   createdAt     DateTime  @default(now()) @map("created_at")
-
   @@map("payments")
 }
 
 model Gift {
   id                String    @id @default(cuid())
-
   recipientId       String    @map("recipient_id")
   recipient         Client    @relation(fields: [recipientId], references: [id])
-
   artworkId         String    @map("artwork_id")
   editionId         String?   @map("edition_id")
-  printCopyId       String    @map("print_copy_id")
-  printCopy         PrintCopy @relation(fields: [printCopyId], references: [id])
-
+  printCopyId       String    @unique @map("print_copy_id")
+  printCopy         PrintCopy @relation("GiftCopy", fields: [printCopyId], references: [id])
   reason            String
   estimatedValue    Decimal   @map("estimated_value") @db.Decimal(12, 2)
   giftDate          DateTime  @map("gift_date")
@@ -236,16 +199,13 @@ model Gift {
   notes             String?
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
-
   @@map("gifts")
 }
 
 model Discount {
   id            String    @id @default(cuid())
-
   artworkId     String    @map("artwork_id")
   printCopyId   String    @map("print_copy_id")
-
   buyerId       String?   @map("buyer_id")
   listPrice     Decimal   @map("list_price") @db.Decimal(12, 2)
   discountAmount Decimal  @map("discount_amount") @db.Decimal(12, 2)
@@ -255,16 +215,13 @@ model Discount {
   approvalNote  String?   @map("approval_note")
   date          DateTime
   createdAt     DateTime  @default(now()) @map("created_at")
-
   @@map("discounts")
 }
 
 model Reservation {
   id                String    @id @default(cuid())
-
   printCopyId       String    @map("print_copy_id")
   printCopy         PrintCopy @relation(fields: [printCopyId], references: [id])
-
   reservedBy        String    @map("reserved_by")
   reservationDate   DateTime  @map("reservation_date")
   expectedPaymentDate DateTime? @map("expected_payment_date")
@@ -273,7 +230,6 @@ model Reservation {
   notes             String?
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
-
   @@map("reservations")
 }
 
@@ -281,47 +237,38 @@ model Invoice {
   id            String    @id @default(cuid())
   invoiceNumber String    @unique @map("invoice_number")
   saleId        String?   @map("sale_id")
-
   buyerName     String    @map("buyer_name")
   buyerEmail    String?   @map("buyer_email")
   buyerAddress  String?   @map("buyer_address")
-
   artworkTitle  String    @map("artwork_title")
   printNumber   String    @map("print_number")
   listPrice     Decimal   @map("list_price") @db.Decimal(12, 2)
   discountAmount Decimal  @default(0) @map("discount_amount") @db.Decimal(12, 2)
   finalPrice    Decimal   @map("final_price") @db.Decimal(12, 2)
-
   issueDate     DateTime  @map("issue_date")
   dueDate       DateTime? @map("due_date")
   status        String    @default("draft")
   notes         String?
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
-
   @@map("invoices")
 }
 
 model Certificate {
   id                String    @id @default(cuid())
   certificateNumber String    @unique @map("certificate_number")
-
   artworkId         String    @map("artwork_id")
   printCopyId       String    @map("print_copy_id")
-
   ownerName         String    @map("owner_name")
   ownerEmail        String?   @map("owner_email")
-
   artworkTitle      String    @map("artwork_title")
   artistName        String    @map("artist_name")
   printNumber       String    @map("print_number")
   editionSize       Int       @map("edition_size")
   medium            String?
-
   issueDate         DateTime  @map("issue_date")
   notes             String?
   createdAt         DateTime  @default(now()) @map("created_at")
-
   @@map("certificates")
 }
 
@@ -329,7 +276,6 @@ model MonthlyReport {
   id                String    @id @default(cuid())
   year              Int
   month             Int
-
   totalRevenue      Decimal   @map("total_revenue") @db.Decimal(12, 2)
   totalPaid         Decimal   @map("total_paid") @db.Decimal(12, 2)
   totalUnpaid       Decimal   @map("total_unpaid") @db.Decimal(12, 2)
@@ -340,10 +286,8 @@ model MonthlyReport {
   artworksSold      Int       @map("artworks_sold")
   artworksGifted    Int       @map("artworks_gifted")
   pendingPayments   Int       @map("pending_payments")
-
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
-
   @@unique([year, month])
   @@map("monthly_reports")
 }
@@ -351,7 +295,6 @@ model MonthlyReport {
 model YearlyReport {
   id                String    @id @default(cuid())
   year              Int       @unique
-
   totalRevenue      Decimal   @map("total_revenue") @db.Decimal(12, 2)
   totalPaid         Decimal   @map("total_paid") @db.Decimal(12, 2)
   totalUnpaid       Decimal   @map("total_unpaid") @db.Decimal(12, 2)
@@ -361,9 +304,7 @@ model YearlyReport {
   artworksGifted    Int       @map("artworks_gifted")
   averageSalePrice  Decimal   @map("average_sale_price") @db.Decimal(12, 2)
   unsoldInventoryValue Decimal @map("unsold_inventory_value") @db.Decimal(12, 2)
-
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
-
   @@map("yearly_reports")
 }
